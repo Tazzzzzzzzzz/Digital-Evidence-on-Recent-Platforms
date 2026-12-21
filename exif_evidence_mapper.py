@@ -12,6 +12,7 @@ from tkinter import scrolledtext
 from exifread.tags import DEFAULT_STOP_TAG, FIELD_TYPES
 from exifread import process_file, exif_log, __version__
 import PIL.Image
+import os
 #===========================================================#
 
 
@@ -42,8 +43,11 @@ def displayData(filename):
             scr.insert(tk.INSERT,tug)
 
 def ExifGPS(filename):
-    map_exif = folium.Map(location=[51.509865,-0.118092],zoom_start=11, tiles='Stamen Terrain')
+    map_exif = folium.Map(location=[51.509865,-0.118092],zoom_start=11, tiles='OpenStreetMap')
     data = gpsphoto.getGPSData(filename)
+    if 'Latitude' not in data or 'Longitude' not in data:
+        scr.insert(tk.INSERT, 'No GPS data in ' + os.path.basename(filename) + '\n')
+        return
     latt = data['Latitude']
     longg = data['Longitude']
     scrolly ="GPS: " + str(latt) + str(longg)
@@ -52,7 +56,7 @@ def ExifGPS(filename):
 
     with open(filename,'rb') as d:
         tags = exifread.process_file(d,stop_tag ='EXIF DateTimeOriginal')
-        dateTaken = tags['Image DateTime']
+        dateTaken = tags.get('Image DateTime', 'Date unknown')
         init = '<b>'+str(dateTaken)+'</b>'
     
     
@@ -67,7 +71,7 @@ def Help():
     top = Toplevel()
     top.title=("Help")
     top.geometry("1065x861")
-    render = PhotoImage(file='Help.png')
+    render = PhotoImage(file=os.path.join('Image Assets','Help.png'))
     top.img = Label(top,image=render)
     top.img.image = render
     top.img.place(x=0,y=0)
@@ -109,10 +113,11 @@ bLabel.grid(column=0,row=0,sticky='W')
 scr = scrolledtext.ScrolledText(win, width=54,height=35, wrap=tk.WORD)
 scr.place(x=1,y=20)
 #Logo Placement
-render = PhotoImage(file='rsz_1exif1.png')
-img = Label(win,image=render)
-img.image = render
-img.place(x=460,y=0)
+if os.path.exists('rsz_1exif1.png'):                     # Logo is optional (not in the repo)
+    render = PhotoImage(file='rsz_1exif1.png')
+    img = Label(win,image=render)
+    img.image = render
+    img.place(x=460,y=0)
 
 win.config(menu=menubar)
 win.mainloop()
